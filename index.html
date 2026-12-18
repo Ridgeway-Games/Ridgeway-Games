@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ridgeway Games</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     * {
       box-sizing: border-box;
@@ -20,9 +20,11 @@
       height: 100%;
       background-color: #000000;
       overflow: hidden;
+      color: #f9fafb;
     }
 
     main {
+      position: relative;
       width: 100%;
       height: 100%;
       display: flex;
@@ -32,27 +34,141 @@
       padding: 1.5rem;
     }
 
-    .logo {
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .stage.is-active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .logo,
+    .gif-media {
       display: block;
       max-width: min(80vw, 480px);
-      max-height: 80vh;
+      max-height: 70vh;
       width: auto;
       height: auto;
       object-fit: contain;
     }
+
+    .tagline,
+    .cta {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
+      font-size: clamp(0.75rem, 2vw, 1.1rem);
+      line-height: 1.6;
+      color: #f9fafb;
+    }
+
+    .play-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .play-button:focus-visible {
+      outline: 2px solid #60a5fa;
+      outline-offset: 8px;
+    }
+
+    .cta.is-hidden {
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
   </style>
 </head>
 <body>
-  <main> 
-    <img
-      class="logo"
-      src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797509504/6818932F-2AF0-413A-AFB6-DD498DC4E24D_jyz2pb.jpg"
-      alt="Ridgeway Games logo"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high"
-    />
-    <p style="margin-top: 1.5rem; text-align: center; color: #f9fafb; font-family: 'Press Start 2P', 'Courier New', monospace; font-size: clamp(0.75rem, 2vw, 1.1rem); line-height: 1.6;">Games, but like they used to be.</p>
+  <main>
+    <!-- Stage 1: Existing logo + tagline -->
+    <section id="splash-stage" class="stage is-active" aria-label="Intro">
+      <img
+        class="logo"
+        src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797509504/6818932F-2AF0-413A-AFB6-DD498DC4E24D_jyz2pb.jpg"
+        alt="Ridgeway Games logo"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+      <p class="tagline">Games, but like they used to be.</p>
+    </section>
+
+    <!-- Stage 2: GIF (frozen until clicked) + Click to play -->
+    <section id="gif-stage" class="stage" aria-label="Game preview">
+      <button id="play-trigger" class="play-button" type="button">
+        <canvas id="gif-poster" class="gif-media" aria-hidden="true"></canvas>
+        <img
+          id="gif-live"
+          class="gif-media"
+          alt="Ridgeway Games animated preview"
+          style="display: none;"
+        />
+        <span id="cta-text" class="cta">Click to play</span>
+      </button>
+    </section>
   </main>
+
+  <script>
+    const GIF_URL =
+      "https://res.cloudinary.com/dktlz7kea/image/upload/v1797606172/6D9A2C68-184C-4840-956B-1CDBD2692853_kihn1i.gif";
+
+    const splashStage = document.getElementById("splash-stage");
+    const gifStage = document.getElementById("gif-stage");
+    const playTrigger = document.getElementById("play-trigger");
+    const posterCanvas = document.getElementById("gif-poster");
+    const liveGif = document.getElementById("gif-live");
+    const ctaText = document.getElementById("cta-text");
+
+    let hasStarted = false;
+
+    // Capture frame 1 onto a canvas so the GIF stays frozen until clicked
+    const preloadFrame = new Image();
+    preloadFrame.crossOrigin = "anonymous";
+    preloadFrame.src = GIF_URL;
+
+    preloadFrame.addEventListener("load", () => {
+      posterCanvas.width = preloadFrame.naturalWidth || 480;
+      posterCanvas.height = preloadFrame.naturalHeight || 360;
+      const ctx = posterCanvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(preloadFrame, 0, 0);
+      }
+    });
+
+    // Seamless crossfade from logo screen to frozen GIF screen
+    window.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        splashStage.classList.remove("is-active");
+        gifStage.classList.add("is-active");
+      }, 1800);
+    });
+
+    // Play the GIF only on click
+    playTrigger.addEventListener("click", () => {
+      if (hasStarted) return;
+      hasStarted = true;
+
+      liveGif.src = `${GIF_URL}?play=${Date.now()}`;
+      liveGif.style.display = "block";
+      posterCanvas.style.display = "none";
+      ctaText.classList.add("is-hidden");
+    });
+  </script>
 </body>
 </html>
