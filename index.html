@@ -16,52 +16,108 @@
 
     html,
     body {
-      width: 100%;
-      height: 100%;
-      background-color: #000000;
-      overflow: hidden;
+      background: #000000;
+      color: #f9fafb;
+      font-family: 'Press Start 2P', 'Courier New', monospace;
     }
 
-    main {
+    .scroll-track {
+      height: 360vh;
+      position: relative;
+    }
+
+    .sticky-stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
       width: 100%;
-      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 1.5rem;
       padding: 1.5rem;
+      overflow: hidden;
     }
 
-    .logo {
-      display: block;
-      max-width: min(80vw, 480px);
-      max-height: 75vh;
+    video {
+      max-height: 78vh;
+      max-width: 92vw;
       width: auto;
       height: auto;
       object-fit: contain;
+      background: #000000;
     }
 
-    .tagline {
-      margin-top: 1.5rem;
+    .hint {
+      font-size: clamp(0.65rem, 1.6vw, 0.9rem);
+      opacity: 0.8;
       text-align: center;
-      font-family: 'Press Start 2P', 'Courier New', monospace;
-      font-size: clamp(0.75rem, 2vw, 1.1rem);
-      line-height: 1.6;
-      color: #f9fafb;
+      transition: opacity 0.25s ease;
     }
   </style>
 </head>
 <body>
-  <main>
-    <img
-      class="logo"
-      src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797626318/AA725C88-D50F-42E1-9834-45BB8798F205_wrvzu1.jpg"
-      alt="Ridgeway Games logo"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high"
-    />
-    <p class="tagline">Games, but like they used to be.</p>
-  </main>
+  <section class="scroll-track" id="scrub-track">
+    <div class="sticky-stage">
+      <video
+        id="scrub-video"
+        src="https://res.cloudinary.com/dktlz7kea/video/upload/v1798481556/kling_20261219_VIDEO_The_video__1968_0_lovusk.mov"
+        muted
+        playsinline
+        preload="auto"
+        crossorigin="anonymous"
+      ></video>
+      <p class="hint" id="scroll-hint">Scroll to insert</p>
+    </div>
+  </section>
+
+  <script>
+    const track = document.getElementById("scrub-track");
+    const video = document.getElementById("scrub-video");
+    const hint = document.getElementById("scroll-hint");
+
+    let targetTime = 0;
+    let currentTime = 0;
+    let rafId = null;
+
+    function getScrollProgress() {
+      const rect = track.getBoundingClientRect();
+      const scrollable = track.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return 0;
+      const scrolled = Math.min(Math.max(-rect.top, 0), scrollable);
+      return scrolled / scrollable;
+    }
+
+    function updateTargets() {
+      if (!video.duration || Number.isNaN(video.duration)) return;
+      const progress = getScrollProgress();
+      targetTime = progress * video.duration;
+      hint.style.opacity = progress > 0.05 ? "0" : "0.8";
+    }
+
+    function tick() {
+      currentTime += (targetTime - currentTime) * 0.16;
+
+      if (Math.abs(video.currentTime - currentTime) > 0.01) {
+        try {
+          video.currentTime = currentTime;
+        } catch (_) {
+          // Ignore seek errors while frames are still buffering
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    video.addEventListener("loadedmetadata", () => {
+      updateTargets();
+      video.currentTime = 0.001;
+      rafId = requestAnimationFrame(tick);
+    });
+
+    window.addEventListener("scroll", updateTargets, { passive: true });
+    window.addEventListener("resize", updateTargets);
+  </script>
 </body>
 </html>
