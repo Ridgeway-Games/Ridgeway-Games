@@ -73,51 +73,75 @@
   </section>
 
   <script>
-    const track = document.getElementById("scrub-track");
-    const video = document.getElementById("scrub-video");
-    const hint = document.getElementById("scroll-hint");
+  const track = document.getElementById("scrub-track");
+  const video = document.getElementById("scrub-video");
+  const hint = document.getElementById("scroll-hint");
 
-    let targetTime = 0;
-    let currentTime = 0;
-    let rafId = null;
+  let targetTime = 0;
+  let smoothedTime = 0;
+  let isSeeking = false;
+  let pendingTime = null;
+  let rafId = null;
 
-    function getScrollProgress() {
-      const rect = track.getBoundingClientRect();
-      const scrollable = track.offsetHeight - window.innerHeight;
-      if (scrollable <= 0) return 0;
-      const scrolled = Math.min(Math.max(-rect.top, 0), scrollable);
-      return scrolled / scrollable;
+  function getScrollProgress() {
+    const rect = track.getBoundingClientRect();
+    const scrollable = track.offsetHeight - window.innerHeight;
+    if (scrollable <= 0) return 0;
+    return Math.min(Math.max(-rect.top, 0), scrollable) / scrollable;
+  }
+
+  function updateTargets() {
+    const progress = getScrollProgress();
+    hint.textContent = video.error ? "Video failed to load" : "Scroll to insert";
+    hint.style.opacity = video.error ? "1" : progress > 0.05 ? "0" : "0.8";
+    if (!video.duration || Number.isNaN(video.duration)) return;
+    targetTime = progress * video.duration;
+  }
+
+  function commitSeek(time) {
+    if (video.readyState < 2) return;
+    const clamped = Math.min(Math.max(time, 0), Math.max(video.duration - 0.01, 0));
+    if (isSeeking) {
+      pendingTime = clamped;
+      return;
     }
-
-    function updateTargets() {
-      if (!video.duration || Number.isNaN(video.duration)) return;
-      const progress = getScrollProgress();
-      targetTime = progress * video.duration;
-      hint.style.opacity = progress > 0.05 ? "0" : "0.8";
+    if (Math.abs(video.currentTime - clamped) < 0.06) return;
+    isSeeking = true;
+    pendingTime = null;
+    try {
+      video.currentTime = clamped;
+    } catch (_) {
+      isSeeking = false;
     }
+  }
 
-    function tick() {
-      currentTime += (targetTime - currentTime) * 0.16;
+  function tick() {
+    smoothedTime += (targetTime - smoothedTime) * 0.12;
+    commitSeek(smoothedTime);
+    rafId = requestAnimationFrame(tick);
+  }
 
-      if (Math.abs(video.currentTime - currentTime) > 0.01) {
-        try {
-          video.currentTime = currentTime;
-        } catch (_) {
-          // Ignore seek errors while frames are still buffering
-        }
-      }
-
-      rafId = requestAnimationFrame(tick);
+  video.addEventListener("seeked", () => {
+    isSeeking = false;
+    if (pendingTime !== null && Math.abs(video.currentTime - pendingTime) >= 0.06) {
+      const next = pendingTime;
+      pendingTime = null;
+      commitSeek(next);
     }
+  });
 
-    video.addEventListener("loadedmetadata", () => {
-      updateTargets();
-      video.currentTime = 0.001;
-      rafId = requestAnimationFrame(tick);
-    });
+  video.addEventListener("loadedmetadata", () => {
+    updateTargets();
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  });
 
-    window.addEventListener("scroll", updateTargets, { passive: true });
-    window.addEventListener("resize", updateTargets);
-  </script>
+  video.addEventListener("error", () => {
+    hint.textContent = `Video error (code ${video.error?.code ?? "?"})`;
+    hint.style.opacity = "1";
+  });
+
+  window.addEventListener("scroll", updateTargets, { passive: true });
+  window.addEventListener("resize", updateTargets);
+</script>
 </body>
 </html>
