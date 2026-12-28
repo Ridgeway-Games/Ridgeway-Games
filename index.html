@@ -21,15 +21,9 @@
       font-family: 'Press Start 2P', 'Courier New', monospace;
     }
 
-    .scroll-track {
-      height: 360vh;
-      position: relative;
-    }
-
-    .sticky-stage {
-      position: sticky;
-      top: 0;
-      height: 100vh;
+    /* Full-screen intro video section */
+    .hero {
+      min-height: 100vh;
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -37,7 +31,6 @@
       justify-content: center;
       gap: 1.5rem;
       padding: 1.5rem;
-      overflow: hidden;
     }
 
     video {
@@ -49,99 +42,82 @@
       background: #000000;
     }
 
-    .hint {
-      font-size: clamp(0.65rem, 1.6vw, 0.9rem);
-      opacity: 0.8;
+    .scroll-hint {
+      font-size: clamp(0.65rem, 1.5vw, 0.85rem);
+      opacity: 0.7;
       text-align: center;
-      transition: opacity 0.25s ease;
+    }
+
+    /* Vertically stacked game showcase */
+    .showcase {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6rem;
+      padding: 4rem 1.5rem 8rem;
+    }
+
+    .game-card {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .game-card img {
+      display: block;
+      max-width: min(92vw, 640px);
+      max-height: 75vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: #000000;
+    }
+
+    .caption {
+      font-size: clamp(0.75rem, 1.8vw, 1rem);
+      line-height: 1.8;
+      color: #f9fafb;
+      max-width: 60ch;
     }
   </style>
 </head>
 <body>
-  <section class="scroll-track" id="scrub-track">
-    <div class="sticky-stage">
-      <video
-        id="scrub-video"
-        src="https://res.cloudinary.com/dktlz7kea/video/upload/v1798481556/kling_20261219_VIDEO_The_video__1968_0_lovusk.mov"
-        muted
-        playsinline
-        preload="auto"
-        crossorigin="anonymous"
-      ></video>
-      <p class="hint" id="scroll-hint">Scroll to insert</p>
-    </div>
+  <section class="hero" aria-label="Intro video">
+    <video
+      src="https://res.cloudinary.com/dktlz7kea/video/upload/v1798481556/kling_20261219_VIDEO_The_video__1968_0_lovusk.mov"
+      autoplay
+      muted
+      playsinline
+      preload="auto"
+    ></video>
+    <p class="scroll-hint">Scroll down</p>
   </section>
 
-  <script>
-  const track = document.getElementById("scrub-track");
-  const video = document.getElementById("scrub-video");
-  const hint = document.getElementById("scroll-hint");
+  <main class="showcase">
+    <figure class="game-card">
+      <img
+        src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797587228/9EBD7AD1-15AE-450C-B6C1-B71635477521_ugks6z.jpg"
+        alt="Gamla Stan game artwork"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption class="caption">In Gamla Stan, every choice has a price…</figcaption>
+    </figure>
 
-  let targetTime = 0;
-  let smoothedTime = 0;
-  let isSeeking = false;
-  let pendingTime = null;
-  let rafId = null;
-
-  function getScrollProgress() {
-    const rect = track.getBoundingClientRect();
-    const scrollable = track.offsetHeight - window.innerHeight;
-    if (scrollable <= 0) return 0;
-    return Math.min(Math.max(-rect.top, 0), scrollable) / scrollable;
-  }
-
-  function updateTargets() {
-    const progress = getScrollProgress();
-    hint.textContent = video.error ? "Video failed to load" : "Scroll to insert";
-    hint.style.opacity = video.error ? "1" : progress > 0.05 ? "0" : "0.8";
-    if (!video.duration || Number.isNaN(video.duration)) return;
-    targetTime = progress * video.duration;
-  }
-
-  function commitSeek(time) {
-    if (video.readyState < 2) return;
-    const clamped = Math.min(Math.max(time, 0), Math.max(video.duration - 0.01, 0));
-    if (isSeeking) {
-      pendingTime = clamped;
-      return;
-    }
-    if (Math.abs(video.currentTime - clamped) < 0.06) return;
-    isSeeking = true;
-    pendingTime = null;
-    try {
-      video.currentTime = clamped;
-    } catch (_) {
-      isSeeking = false;
-    }
-  }
-
-  function tick() {
-    smoothedTime += (targetTime - smoothedTime) * 0.12;
-    commitSeek(smoothedTime);
-    rafId = requestAnimationFrame(tick);
-  }
-
-  video.addEventListener("seeked", () => {
-    isSeeking = false;
-    if (pendingTime !== null && Math.abs(video.currentTime - pendingTime) >= 0.06) {
-      const next = pendingTime;
-      pendingTime = null;
-      commitSeek(next);
-    }
-  });
-
-  video.addEventListener("loadedmetadata", () => {
-    updateTargets();
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  });
-
-  video.addEventListener("error", () => {
-    hint.textContent = `Video error (code ${video.error?.code ?? "?"})`;
-    hint.style.opacity = "1";
-  });
-
-  window.addEventListener("scroll", updateTargets, { passive: true });
-  window.addEventListener("resize", updateTargets);
-</script>
+    <figure class="game-card">
+      <img
+        src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797587229/F0455778-2B62-4D2E-8B5F-18C59DAAAE82_eqx3td.png"
+        alt="City With No Shadows game artwork"
+        loading="lazy"
+        decoding="async"
+      />
+      <figcaption class="caption">Nothing is quiet as it seems in the City With No Shadows…</figcaption>
+    </figure>
+  </main>
 </body>
 </html>
