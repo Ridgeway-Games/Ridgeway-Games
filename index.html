@@ -84,6 +84,16 @@
       color: #f9fafb;
       max-width: 60ch;
     }
+    .game-card a {
+  display: inline-block;
+  border-radius: 4px;
+  outline-offset: 6px;
+}
+
+.game-card a:hover img,
+.game-card a:focus-visible img {
+  outline: 2px solid #f9fafb;
+}
   </style>
 </head>
 <body>
@@ -100,24 +110,38 @@
 
   <main class="showcase">
     <figure class="game-card">
-      <img
-        src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797587228/9EBD7AD1-15AE-450C-B6C1-B71635477521_ugks6z.jpg"
-        alt="Gamla Stan game artwork"
-        loading="lazy"
-        decoding="async"
-      />
-      <figcaption class="caption">In Gamla Stan, every choice has a price…</figcaption>
-    </figure>
+  <a
+    href="https://gamlastan.lovable.app"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Play Gamla Stan"
+  >
+    <img
+      src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797587228/9EBD7AD1-15AE-450C-B6C1-B71635477521_ugks6z.jpg"
+      alt="Gamla Stan game artwork"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption class="caption">In Gamla Stan, every choice has a price…</figcaption>
+</figure>
 
     <figure class="game-card">
-      <img
-        src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797587229/F0455778-2B62-4D2E-8B5F-18C59DAAAE82_eqx3td.png"
-        alt="City With No Shadows game artwork"
-        loading="lazy"
-        decoding="async"
-      />
-      <figcaption class="caption">Nothing is quiet as it seems in the City With No Shadows…</figcaption>
-    </figure>
+  <a
+    href="https://the-city.lovable.app"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Play The City"
+  >
+    <img
+      src="https://res.cloudinary.com/dktlz7kea/image/upload/v1797587229/F0455778-2B62-4D2E-8B5F-18C59DAAAE82_eqx3td.png"
+      alt="City With No Shadows game artwork"
+      loading="lazy"
+      decoding="async"
+    />
+  </a>
+  <figcaption class="caption">Nothing is quiet as it seems in the City With No Shadows…</figcaption>
+</figure>
   </main>
 </body>
 </html>
