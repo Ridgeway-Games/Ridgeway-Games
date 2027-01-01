@@ -33,9 +33,10 @@
       padding: 1.5rem;
     }
 
-    video {
+        .hero-logo {
+      display: block;
       max-height: 78vh;
-      max-width: 92vw;
+      max-width: min(92vw, 640px);
       width: auto;
       height: auto;
       object-fit: contain;
@@ -88,15 +89,16 @@
   </style>
 </head>
 <body>
-  <section class="hero" aria-label="Intro video">
-    <video
-      src="https://res.cloudinary.com/dktlz7kea/video/upload/v1798481556/kling_20261219_VIDEO_The_video__1968_0_lovusk.mov"
-      autoplay
-      muted
-      playsinline
-      preload="auto"
-    ></video>
-    <p class="scroll-hint">Scroll down</p>
+    <section class="hero" aria-label="Ridgeway Games">
+    <img
+      class="hero-logo"
+      src="https://res.cloudinary.com/dktlz7kea/image/upload/f_auto,q_auto/v1797509504/6818932F-2AF0-413A-AFB6-DD498DC4E24D_jyz2pb.jpg"
+      alt="Ridgeway Games logo"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+    <p class="scroll-hint">Scroll down to play...</p>
   </section>
 
   <main class="showcase">
